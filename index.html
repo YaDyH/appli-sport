@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Appli sport</title>
+<meta name="claude:search" content="Application de sport en français pour téléphone : séances guidées avec minuteur pour élastiques, étirements, course à pied, natation et danse, contrôle de la technique à partir d'une vidéo de profil, puis journal et suivi des progrès par semaine. Grandes bandes de couleur, une par activité. Autres noms : carnet d'entraînement, coach sportif, workout tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sport">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#17121c" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121c);--ink:light-dark(#1d1424,#f6f1f8);--soft:light-dark(#625769,#b9adc0);--line:light-dark(#ded7e2,#3a3142);--panel:light-dark(#f4f0f5,#241d2b);--on:#1d1424;--err:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,-apple-system,"SF Pro Rounded",system-ui,"Segoe UI",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:36px;line-height:1.05;margin:8px 0 6px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.2;margin:30px 0 10px}
+h3{font-size:17px;margin:0}
+p{margin:0 0 12px}.soft{color:var(--soft)}small,.small{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #7a5cff;outline-offset:2px}
+.btn{min-height:50px;padding:10px 20px;border:0;border-radius:25px;background:var(--panel);font-weight:700}
+.btn.main{background:var(--ink);color:var(--bg)}.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.btn{flex:1}
+.link{background:none;border:0;padding:10px 0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;min-height:56px;border:0;background:none;color:var(--soft);font-weight:600;font-size:15px}
+nav [aria-current]{color:var(--ink);box-shadow:inset 0 4px var(--ink)}
+.bands{margin:20px calc(50% - 50vw) 0;display:grid}
+.band{border:0;color:var(--on);text-align:left;padding:0 max(20px,calc(50vw - 344px));height:clamp(84px,calc((100dvh - 270px)/5),124px);display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative}
+.band b{display:block;font-size:25px;line-height:1.15;letter-spacing:-.01em}
+.band svg,.top svg{height:min(96px,100%);max-height:96px;width:120px;flex:none;stroke:var(--on);fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.top{margin:calc(-1*max(20px,env(safe-area-inset-top))) calc(50% - 50vw) 22px;padding:max(14px,env(safe-area-inset-top)) max(16px,calc(50vw - 344px)) 14px;color:var(--on)}
+.top>div{display:flex;justify-content:space-between;align-items:end}
+.item{display:flex;width:100%;text-align:left;gap:12px;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 0;min-height:64px}
+.item b{display:block}.item .n{font-weight:700;white-space:nowrap}
+ol{padding:0;margin:0;list-style:none}ol li{padding:13px 0;border-bottom:1px solid var(--line)}
+.week{display:flex;gap:6px;margin-top:14px}.week i{flex:1;height:12px;border-radius:6px;background:var(--line)}.week i.on{background:var(--ink)}
+.play{position:fixed;inset:0;z-index:5;color:var(--on);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:auto}
+.play.rest{background:var(--bg)!important;color:var(--ink)}
+.play .in{max-width:560px;width:100%;margin:auto;text-align:center;flex:1;display:flex;flex-direction:column}
+.play .mid{margin:auto 0;padding:12px 0}
+.clock{font-size:clamp(84px,30vw,150px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.play h1{font-size:34px}.play .cue{font-size:19px;max-width:30em;margin:10px auto}
+.play .btn{background:var(--on);color:#fff}.play .btn.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.play.rest .btn:not(.alt){background:var(--ink);color:var(--bg)}
+.bar{height:8px;border-radius:4px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:50px;border:1.5px solid var(--soft);border-radius:14px;background:var(--bg);padding:10px 14px;font-size:17px;-webkit-appearance:none;appearance:none}
+textarea{min-height:84px;display:block}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--soft);background:none;font-weight:600;padding:4px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;margin:0;border-bottom:1px solid var(--line)}.sw input{width:26px;height:26px;accent-color:#7a5cff;flex:none}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.figs b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.chart{display:flex;height:170px;gap:2px;align-items:stretch;border-bottom:1px solid var(--soft)}
+.chart button{flex:1;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:13px}
+.chart button i{display:block;width:min(24px,70%);background:var(--soft);border-radius:4px 4px 0 0}.chart [aria-pressed=true] i{background:var(--ink)}
+.axis{display:flex;gap:2px;font-size:13px;color:var(--soft)}.axis span{flex:1;text-align:center}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin:14px 0}.act .t{grid-column:1/-1;height:14px;background:var(--panel);border-radius:4px}.act .t i{display:block;height:100%;border-radius:4px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.notice{background:var(--panel);border-radius:18px;padding:16px;margin:16px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));margin:auto;max-width:480px;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:52px;z-index:9}
+#err{color:var(--err);font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="play"></div>
+<nav id="nav" aria-label="Navigation"></nav>
+<div id="toast" role="status" hidden></div>
+<script src="technique.js"></script>
+<script>
+{
+/* ---------- 1. CONTENU : modifiable sans toucher au reste ----------
+   Un exercice : [nom, consigne, {s: secondes} ou {r: "répétitions"} ou {m: mètres}]
+   Une séance  : tours = nombre de passages, repos = pause en secondes entre exercices */
+const S=s=>({s}),R=r=>({r}),M=m=>({m});
+const E={
+ squat:['Squat','Élastique sous les pieds, extrémités aux épaules. Descends les hanches en arrière, dos droit, puis remonte en soufflant.',R('12 répétitions')],
+ tirage:['Tirage assis','Jambes devant toi, élastique passé derrière la plante des pieds. Tire les coudes vers l’arrière et serre les omoplates.',R('12 répétitions')],
+ pousse:['Développé debout','Élastique dans le dos, sous les aisselles. Pousse les mains devant toi sans cambrer.',R('10 répétitions')],
+ pont:['Pont fessier','Sur le dos, pieds au sol, élastique au-dessus des genoux. Monte le bassin et tiens 1 seconde en haut.',R('15 répétitions')],
+ ecarte:['Écarté d’élastique','Bras tendus devant toi, écarte les mains jusqu’à la poitrine. Garde les épaules basses.',R('12 répétitions')],
+ terre:['Soulevé de terre','Debout sur l’élastique, penche-toi à partir des hanches, dos plat, puis redresse-toi en serrant les fessiers.',R('12 répétitions')],
+ planche:['Planche','Appui sur les avant-bras, corps aligné. Pose les genoux si le bas du dos se creuse.',S(30)],
+ epaules:['Développé épaules','Debout sur l’élastique, mains aux épaules. Pousse vers le haut, abdos serrés.',R('10 répétitions')],
+ biceps:['Flexion des bras','Debout sur l’élastique, coudes près du corps. Monte les mains, puis redescends lentement.',R('12 répétitions')],
+ triceps:['Extension des triceps','Une main tient l’élastique sur la poitrine, l’autre le tend vers le bas.',R('10 de chaque côté')],
+ lateral:['Pas latéraux','Élastique au-dessus des genoux, demi-squat. Fais de petits pas de côté sans laisser les genoux rentrer.',R('12 de chaque côté')],
+ fente:['Fente arrière','Pied avant sur l’élastique, mains aux épaules. Recule une jambe et descends à la verticale.',R('8 de chaque côté')],
+};
+const deux=(n,c,s)=>[[n+', à gauche',c,S(s)],[n+', à droite',c,S(s)]];
+const alt=(n,a,b)=>Array.from({length:n},()=>[a,b]).flat();
+const LENT='Allure facile : tu dois pouvoir parler en phrases complètes.';
+const ACTS=[
+{id:'elastiques',nom:'Élastiques',c:'#ff6a4d',fig:'M60 34v34M60 68l-16 24M60 68l16 24M60 42L34 22M60 42L86 22M34 20Q60 6 86 20',head:[60,24],p:[
+ {id:'corps',nom:'Corps entier',tours:2,repos:40,ex:[E.squat,E.tirage,E.pousse,E.pont,E.ecarte,E.planche]},
+ {id:'haut',nom:'Haut du corps',tours:3,repos:40,ex:[E.tirage,E.pousse,E.epaules,E.biceps,E.triceps]},
+ {id:'bas',nom:'Jambes et fessiers',tours:3,repos:40,ex:[E.squat,E.lateral,E.terre,E.fente,E.pont]}]},
+{id:'etirements',nom:'Étirements',c:'#ffc83d',fig:'M22 88h72M28 86L42 56M42 56Q58 40 74 58M74 58L96 82',head:[84,46],p:[
+ {id:'reveil',nom:'Réveil en douceur',tours:1,repos:0,ex:[['Chat et vache','À quatre pattes, arrondis puis creuse le dos au rythme de ta respiration.',S(45)],['Posture de l’enfant','Fesses vers les talons, bras loin devant, front au sol.',S(45)],...deux('Inclinaison du buste','Debout, un bras au-dessus de la tête, penche-toi du côté opposé.',30),...deux('Rotation du dos au sol','Sur le dos, laisse tomber les genoux de ce côté, épaules au sol.',40),['Grande extension','Debout, bras vers le plafond, grandis-toi à chaque inspiration.',S(30)]]},
+ {id:'apres',nom:'Après l’effort',tours:1,repos:0,ex:[...deux('Mollet','Mains au mur, jambe arrière tendue, talon au sol.',30),...deux('Quadriceps','Debout, attrape la cheville et garde les genoux côte à côte.',30),...deux('Arrière de la cuisse','Talon posé devant toi, penche le buste, dos long.',30),...deux('Fessier','Sur le dos, cheville sur le genou opposé, ramène la cuisse vers toi.',30),['Poitrine','Mains croisées dans le dos, ouvre les épaules.',S(30)]]},
+ {id:'dos',nom:'Dos et hanches',tours:1,repos:0,ex:[['Chat et vache','À quatre pattes, bouge lentement toute la colonne.',S(60)],...deux('Fente basse','Un genou au sol, avance le bassin sans cambrer.',45),...deux('Fessier allongé','Cheville sur le genou opposé, ramène la cuisse vers toi.',45),['Papillon','Assis, plantes de pieds jointes, dos droit.',S(60)],['Genoux à la poitrine','Sur le dos, enlace tes genoux et relâche le bas du dos.',S(60)]]}]},
+{id:'course',nom:'Course à pied',c:'#7fb0ff',dist:'km',fig:'M64 32L52 60M52 60L74 70L68 92M52 60L42 78L18 76M62 38L80 50L94 40M62 38L42 40L32 54',head:[72,20],p:[
+ {id:'reprise',nom:'Reprise, marche et course',tours:1,repos:0,ex:[['Marche','Marche d’un bon pas pour t’échauffer.',S(300)],...alt(8,['Course',LENT,S(60)],['Marche','Récupère en marchant.',S(90)]),['Retour au calme','Marche tranquille.',S(300)]]},
+ {id:'endurance',nom:'Endurance facile',tours:1,repos:0,ex:[['Échauffement','Marche rapide, puis trottine.',S(300)],['Course facile',LENT,S(1200)],['Retour au calme','Marche tranquille.',S(300)]]},
+ {id:'fractionne',nom:'Fractionné 30/30',tours:1,repos:0,ex:[['Échauffement','Trottine et finis par deux accélérations.',S(600)],...alt(10,['Vite','Allure soutenue, mais régulière du début à la fin.',S(30)],['Lentement','Trottine sans t’arrêter.',S(30)]),['Retour au calme','Trottine, puis marche.',S(300)]]}]},
+{id:'natation',nom:'Natation',c:'#3cc9cf',dist:'m',fig:'M14 84q12-12 23 0t23 0t23 0t23 0M22 64L58 52L46 32L74 24',head:[80,56],p:[
+ {id:'reprise400',nom:'Reprise, 400 m',tours:1,repos:30,ex:[['Échauffement','Nage au choix, souffle bien dans l’eau.',M(100)],...alt(2,['Crawl','Allonge chaque mouvement.',M(50)],['Dos','Bassin haut, regard au plafond.',M(50)]),['Retour au calme','Nage au choix, très lentement.',M(100)]]},
+ {id:'technique',nom:'Technique, 600 m',tours:1,repos:30,ex:[['Échauffement','Nage au choix.',M(100)],...Array(4).fill(['Jambes avec planche','Petits battements, chevilles souples.',M(50)]),...Array(4).fill(['Crawl rattrapé','Une main attend l’autre devant avant de tirer.',M(50)]),['Retour au calme','Dos ou brasse, lentement.',M(100)]]},
+ {id:'endurance800',nom:'Endurance, 800 m',tours:1,repos:30,ex:[['Échauffement','Nage au choix.',M(100)],...Array(6).fill(['Crawl régulier','Garde la même allure sur chaque série.',M(100)]),['Retour au calme','Dos ou brasse, lentement.',M(100)]]}]},
+{id:'danse',nom:'Danse',c:'#ee86c4',fig:'M60 34Q52 50 62 64M62 64L44 90M62 64L88 72M60 40L34 46L26 26M60 40L82 34L94 14',head:[58,20],p:[
+ {id:'cardio',nom:'Cardio danse',bpm:120,tours:2,repos:20,ex:[['Marche rythmée','Marche sur place, un pas par temps.',S(60)],['Pas touché','Un pas de côté, l’autre pied vient toucher. Ajoute les bras.',S(60)],['Pas croisé','Côté, derrière, côté, touche. Puis repars dans l’autre sens.',S(60)],['Talons-fesses','Transfère le poids d’un pied à l’autre, talon vers la fesse.',S(60)],['Improvisation','Enchaîne les pas que tu préfères.',S(60)]]},
+ {id:'latin',nom:'Bases latines',bpm:96,tours:2,repos:20,ex:[['Mambo avant et arrière','Gauche devant sur 1, retour sur 2, pieds joints sur 3, pause sur 4. Pareil derrière à droite.',S(75)],['Mambo de côté','Ouvre à gauche, reviens, pieds joints, pause. Puis à droite.',S(75)],['Merengue','Un pas par temps, genoux souples, les hanches suivent.',S(75)],['Enchaînement','Deux mambos avant et arrière, deux de côté, huit temps de merengue.',S(90)]]},
+ {id:'coordination',nom:'Coordination et isolations',bpm:84,tours:2,repos:20,ex:[['Épaules','Droite, gauche, puis les deux. Le reste du corps ne bouge pas.',S(45)],['Cage thoracique','Glisse à droite et à gauche, bassin fixe.',S(45)],['Bassin','Dessine un cercle sur quatre temps, puis change de sens.',S(45)],['Carré','Croise devant, recule, ouvre, referme : quatre temps.',S(60)],['Bras et jambes','Garde le carré et ajoute un bras levé sur les temps 1 et 3.',S(60)]]}]},
+];
+/* ---------- 2. DONNÉES ---------- */
+const KEY='sport.v1',$=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const jour=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const act=id=>ACTS.find(a=>a.id===id),nb=(n,d=0)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const ok=e=>e&&typeof e.id==='string'&&act(e.act)&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&iso(jour(e.date))===e.date&&e.min>0&&e.min<=1440&&(e.dist==null||e.dist>=0);
+const clean=e=>({id:e.id,act:e.act,nom:String(e.nom||'Séance libre').slice(0,80),date:e.date,min:+e.min,dist:e.dist==null?null:+e.dist,effort:[1,2,3].includes(e.effort)?e.effort:2,bande:['Légère','Moyenne','Forte'].includes(e.bande)?e.bande:null,note:String(e.note||'').slice(0,500)});
+const okT=t=>t&&typeof t.id==='string'&&Technique.EXOS[t.exo]&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&t.reps>0&&t.ok>=0&&t.ok<=t.reps,cleanT=t=>({id:t.id,date:t.date,exo:t.exo,reps:+t.reps,ok:+t.ok});
+let D={log:[],goal:3,son:true,voix:true,tempo:true,tours:{},run:null,form:null,tech:[]},bad=false;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){D={...D,...o};D.log=(o.log||[]).filter(ok).map(clean);D.tech=(o.tech||[]).filter(okT).map(cleanT)}}catch{bad=true}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));bad=false}catch{bad=true}return!bad};
+let V={v:'home'},wk=7,toastT,undo;
+const toast=(t,u)=>{undo=u;$('#toast').innerHTML='<span>'+esc(t)+'</span>'+(u?'<button class="link" data-a="undo">Annuler</button>':'');$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,u?8000:3500)};
+/* ---------- 3. SÉANCES ---------- */
+const tours=p=>D.tours[p.id]||p.tours;
+const steps=(a,p,n=tours(p))=>{const o=[{nom:'Prépare-toi',cue:p.ex[0][0]+' pour commencer.',s:10,rest:1,prep:1}];
+ for(let t=1;t<=n;t++)p.ex.forEach((e,i)=>{o.push({nom:e[0],cue:e[1],...e[2],t:n>1?t:0});if(p.repos&&!(t===n&&i===p.ex.length-1))o.push({nom:'Repos',cue:'',s:p.repos,rest:1})});return o};
+const est=s=>s.s||(s.m?s.m*1.6:/chaque/.test(s.r)?60:40);
+const duree=(a,p)=>Math.round(steps(a,p).reduce((x,s)=>x+est(s),0)/60);
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+const quant=o=>o.s?(o.s%60?(o.s>60?mmss(o.s):o.s+' s'):o.s/60+' min'):o.m?o.m+' m':o.r;
+const meta=(a,p)=>'environ '+duree(a,p)+' min';
+/* état en cours : i étape, at début de l'étape (ms), off secondes déjà écoulées, pause, fait secondes actives */
+let S0=null,tick,lastBeep,lock,ctx,beatN=0,beatAt=0;
+const find=()=>{const r=D.run;if(!r)return null;const a=act(r.a),p=a?.p.find(x=>x.id===r.p);return p?{a,p,st:steps(a,p,r.n)}:null};
+const el=()=>{const r=D.run;return r.off+(r.pause?0:(Date.now()-r.at)/1000)};
+const audio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='ambient';ctx=ctx||new(window.AudioContext||webkitAudioContext)();ctx.resume()}catch{}};
+const beep=(f,d=.12,v=.3,at=0)=>{if(!ctx||ctx.state!=='running')return;const o=ctx.createOscillator(),g=ctx.createGain(),t=at||ctx.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d)};
+const say=t=>{if(!D.voix||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u)}catch{}};
+const awake=async on=>{try{if(on&&!lock){const l=await navigator.wakeLock?.request('screen');if(!l)return;if(!D.run||D.run.pause||D.run.end){l.release();return}lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}else if(!on&&lock){const l=lock;lock=null;await l.release()}}catch{}};
+const go=(i,sec,loud=1,start=Date.now())=>{const r=D.run;r.fait+=sec;if(!S0.st[r.i].rest&&sec>=5)r.vus++;r.i=i;r.off=0;r.at=start;lastBeep=0;beatN=0;beatAt=0;
+ if(i>=S0.st.length)return finish();const s=S0.st[i];if(loud){if(D.son)beep(s.rest?440:880,.35);say(s.rest?s.nom+'. '+(S0.st[i+1]?'Ensuite, '+S0.st[i+1].nom:''):s.nom+', '+quant(s).replace(/ s$/,' secondes').replace(/ m$/,' mètres').replace(/ min$/,' minutes'))}save()};
+const finish=()=>{const r=D.run,{a,p,st}=S0;r.end=true;awake(false);clearInterval(tick);
+ let d=null;if(a.dist==='m')d=st.slice(0,r.i).reduce((x,s)=>x+(s.m||0),0);
+ D.form={id:'',act:a.id,nom:p.nom,date:iso(new Date()),min:Math.max(1,Math.round(r.fait/60)),dist:d||'',effort:2,bande:'Moyenne',note:'',fin:1};
+ if(D.son){beep(660,.2);if(ctx)beep(990,.5,.3,ctx.currentTime+.2)}say('Séance terminée, bravo');D.run=null;S0=null;save();$('#play').innerHTML='';V={v:'form'};render();scrollTo(0,0)};
+const loop=()=>{const r=D.run;if(!r||r.end||!S0)return;if(!r.pause){let s=S0.st[r.i],e=el(),n=0;
+  /* rattrapage : si l'iPhone a suspendu l'application, on avance selon l'heure réelle */
+  while(s?.s&&e>=s.s){const next=r.at+(s.s-r.off)*1000,late=Date.now()-next>1500;n++;go(r.i+1,s.s,!late,next);if(!D.run)return;s=S0.st[r.i];e=el()}
+  if(n)drawPlay();
+  if(s.s){const left=Math.ceil(s.s-e);if(D.son&&left<=3&&left>0&&left!==lastBeep){lastBeep=left;beep(600)}}
+  const bpm=S0.p.bpm;if(bpm&&D.tempo&&!s.rest&&ctx?.state==='running'){const now=ctx.currentTime;if(!beatAt||beatAt<now-.3){beatAt=now+.05;beatN=0}while(beatAt<now+.3){beep(beatN%4?1100:1600,.04,.18,beatAt);beatN++;beatAt+=60/bpm}}}
+ clock()};
+const clock=()=>{const r=D.run,s=S0?.st[r?.i],c=$('#clock');if(!s||!c)return;const e=el();c.textContent=mmss(s.s?Math.ceil(s.s-e):Math.floor(e));$('#pb').style.width=100*(r.i+(s.s?Math.min(1,e/s.s):0))/S0.st.length+'%'};
+const drawPlay=()=>{const r=D.run;if(!r||!S0){$('#play').innerHTML='';return}const s=S0.st[r.i],nx=S0.st.slice(r.i+1).find(x=>!x.rest),man=!s.s;
+ $('#play').innerHTML=`<section class="play ${s.rest?'rest':''}" style="background:${S0.a.c}" role="dialog" aria-label="Séance en cours"><div class="in">
+ <div class="row" style="justify-content:space-between"><span>${esc(S0.p.nom)}${s.t?', tour '+s.t+' sur '+r.n:''}</span><button class="link" data-a="stop">Terminer</button></div><div class="bar"><i id="pb"></i></div>
+ ${r.ask?`<div class="mid"><h1>Terminer maintenant ?</h1><p class="cue">Tu peux enregistrer ce que tu as déjà fait.</p></div><div style="display:grid;gap:10px"><button class="btn" data-a="endsave">Enregistrer la séance</button><button class="btn alt" data-a="resume">Reprendre</button><button class="link" data-a="drop">Quitter sans enregistrer</button></div>`:
+ `<div class="mid"><h1>${esc(s.nom)}</h1>${man?`<p style="font-size:26px;font-weight:800;margin:4px">${esc(quant(s))}</p>`:''}<div class="clock" id="clock"${man?' style="font-size:64px;margin:12px 0"':''}></div><p class="cue">${esc(s.rest&&!s.prep&&nx?'Ensuite : '+nx.nom+', '+quant(nx):s.cue)}</p>${!s.rest&&nx?`<p class="small">Ensuite : ${esc(nx.nom)}</p>`:''}${r.pause?'<p><b>En pause</b></p>':''}</div>
+ <div style="display:grid;gap:10px">${man?'<button class="btn" data-a="next">Fait</button>':`<button class="btn" data-a="pause">${r.pause?'Reprendre':'Pause'}</button>`}<div class="row"><button class="btn alt" data-a="prev" ${r.i?'':'disabled style="opacity:.4"'}>Précédent</button>${man?`<button class="btn alt" data-a="pause">${r.pause?'Reprendre':'Pause'}</button>`:'<button class="btn alt" data-a="next">Passer</button>'}</div></div>`}</div></section>`;clock()};
+const start=()=>{S0=find();if(!S0)return;clearInterval(tick);tick=setInterval(loop,100);if(!D.run.pause)awake(true);loop();if(D.run)drawPlay()};
+const pause=on=>{const r=D.run;if(on===!!r.pause)return;if(on)r.off=el();r.at=Date.now();r.pause=on;beatAt=0;if(on&&window.speechSynthesis)speechSynthesis.cancel();awake(!on);save()};
+/* ---------- 4. ÉCRANS ---------- */
+const lundi=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const inWeek=k=>{const a=lundi(new Date());a.setDate(a.getDate()-7*k);const b=new Date(a);b.setDate(b.getDate()+7);const x=iso(a),y=iso(b);return{a,log:D.log.filter(e=>e.date>=x&&e.date<y)}};
+const quand=s=>{const n=Math.round((jour(iso(new Date()))-jour(s))/864e5);return n===0?'aujourd’hui':n===1?'hier':n>1&&n<7?'il y a '+n+' jours':'le '+jour(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
+const fig=a=>`<svg viewBox="0 0 110 100" aria-hidden="true"><path d="${a.fig}"/><circle cx="${a.head[0]}" cy="${a.head[1]}" r="8" fill="#1d1424" stroke="none"/></svg>`;
+const sorted=()=>[...D.log].sort((x,y)=>y.date.localeCompare(x.date)||y.id.localeCompare(x.id));
+const dist=e=>e.dist?(act(e.act).dist==='m'?nb(e.dist)+' m':nb(e.dist,2)+' km'):'';
+const allure=e=>{if(e.act!=='course'||!e.dist)return'';return mmss(e.min*60/e.dist)+' /km'};
+const top=(a,t,s,b)=>`<div class="top" style="background:${a.c}"><button class="link" data-a="${b}">Retour</button><div><span><h1>${esc(t)}</h1><span>${esc(s)}</span></span>${fig(a)}</div></div>`;
+const seg=(k,opts,v)=>`<div class="seg" role="group">${opts.map(o=>`<button type="button" data-a="seg" data-k="${k}" data-v="${o[0]}" aria-pressed="${o[0]==v}">${o[1]}</button>`).join('')}</div>`;
+const P={
+home(){const w=inWeek(0).log.length;return`<h1>Séances</h1><p class="soft" style="margin:0">${w>=D.goal?`Objectif atteint : ${w} séance${w>1?'s':''} cette semaine.`:`${w} séance${w>1?'s':''} sur ${D.goal} cette semaine.`}</p><div class="week">${Array.from({length:Math.max(D.goal,1)},(_,i)=>`<i class="${i<w?'on':''}"></i>`).join('')}</div>
+ <div class="bands">${ACTS.map(a=>{const l=sorted().find(e=>e.act===a.id);return`<button class="band" style="background:${a.c}" data-a="act" data-id="${a.id}"><span><b>${a.nom}</b>${l?'Dernière : '+quand(l.date):a.p.length+' séances guidées'}</span>${fig(a)}</button>`}).join('')}</div>`},
+act(){const a=act(V.a);return top(a,a.nom,'Choisis une séance','home')+a.p.map(p=>`<button class="item" data-a="prog" data-id="${p.id}"><span><b>${esc(p.nom)}</b><span class="soft small">${[...new Set(p.ex.map(e=>e[0].replace(/, à .*/,'')))].slice(0,3).join(', ')}</span></span><span class="n">${duree(a,p)} min</span></button>`).join('')+`<p style="margin-top:22px"><button class="btn wide" data-a="manual">Noter une séance déjà faite</button></p>`+(a.id==='elastiques'?'<p><button class="btn wide" data-a="tech">Vérifier ma technique en vidéo</button></p>':'')},
+tech(){const a=act('elastiques');return top(a,'Ma technique','Vérification par vidéo','act')+'<div id="tech"></div>'},
+prog(){const a=act(V.a),p=a.p.find(x=>x.id===V.p);
+ /* regroupe les alternances (course / marche) */
+ const o=[];for(let i=0;i<p.ex.length;){let k=1;while(p.ex[i+2*k]===p.ex[i]&&p.ex[i+2*k+1]===p.ex[i+1]&&p.ex[i+1])k++;if(k>1&&p.ex[i]!==p.ex[i+1]){o.push([k,p.ex[i],p.ex[i+1]]);i+=2*k}else{let n=1;while(p.ex[i+n]===p.ex[i])n++;o.push([n,p.ex[i]]);i+=n}}
+ return top(a,p.nom,meta(a,p),'act')+(a.p&&p.tours>1?`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>Nombre de tours</b><span class="row"><button class="btn" data-a="tour" data-d="-1" aria-label="Un tour de moins">−</button><b>${tours(p)}</b><button class="btn" data-a="tour" data-d="1" aria-label="Un tour de plus">+</button></span></div>`:'')+
+ `<button class="btn main wide" data-a="start">Commencer</button>`+
+ (a.id==='course'?'<p class="soft small" style="margin-top:12px">Garde l’écran allumé pour entendre les changements d’allure. Si l’écran se verrouille, les signaux s’arrêtent, mais le chrono se recale quand tu rouvres l’application.</p>':a.id==='natation'?'<p class="soft small" style="margin-top:12px">Laisse le téléphone au bord du bassin, ou lis la séance ici puis note-la après.</p>':a.id==='elastiques'?'<p class="soft small" style="margin-top:12px">Vérifie que l’élastique n’est ni fendu ni usé. Choisis-le pour que les deux dernières répétitions soient difficiles, mais propres. Arrête en cas de douleur.</p>':'')+
+ `<h2>Au programme</h2><ol>${o.map(([n,x,y])=>`<li><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${n>1?n+' × ':''}${y?'('+esc(x[0])+' '+quant(x[2])+' + '+esc(y[0])+' '+quant(y[2])+')':esc(x[0])}</h3>${y?'':`<span>${quant(x[2])}</span>`}</div><span class="soft">${esc(x[1])}</span></li>`).join('')}</ol>${p.repos?`<p class="soft" style="margin-top:12px">${p.repos} secondes de repos entre les exercices.</p>`:''}`},
+form(){const f=D.form,a=act(f.act);return`<h1>${f.fin?'Séance terminée':f.id?'Modifier la séance':'Noter une séance'}</h1><p class="soft">${esc(a.nom)}${f.nom?', '+esc(f.nom):''}</p>
+ <form id="f">${f.fin||f.id?'':`<label for="act">Activité</label><select id="act">${ACTS.map(x=>`<option value="${x.id}" ${x===a?'selected':''}>${x.nom}</option>`).join('')}</select>`}
+ <div class="two"><div><label for="min">Durée (min)</label><input id="min" inputmode="numeric" value="${esc(f.min)}"></div>${a.dist?`<div><label for="dist">Distance (${a.dist})</label><input id="dist" inputmode="decimal" value="${esc(String(f.dist??'').replace('.',','))}"></div>`:''}</div>
+ <label for="date">Date</label><input id="date" type="date" value="${esc(f.date)}" max="${iso(new Date())}">
+ ${a.id==='elastiques'?`<label>Résistance de l’élastique</label>${seg('bande',[['Légère','Légère'],['Moyenne','Moyenne'],['Forte','Forte']],f.bande)}`:''}
+ <label>Ressenti</label>${seg('effort',[[1,'Facile'],[2,'Correct'],[3,'Difficile']],f.effort)}
+ <label for="note">Note (facultatif)</label><textarea id="note" maxlength="500">${esc(f.note)}</textarea><p id="err" role="alert"></p>
+ <button class="btn main wide">Enregistrer</button><p style="text-align:center"><button type="button" class="link" data-a="cancel">${f.fin?'Ne pas enregistrer':'Annuler'}</button></p></form>`},
+prog2(){if(!D.log.length)return`<h1>Progrès</h1><div class="notice"><h3>Aucune séance pour l’instant</h3><p>Termine une séance guidée, ou note une séance déjà faite : tes minutes, tes distances et ton historique apparaîtront ici.</p><button class="btn main" data-a="manual">Noter une séance</button></div>`;
+ const W=Array.from({length:8},(_,i)=>inWeek(7-i)).map(w=>({...w,min:w.log.reduce((s,e)=>s+e.min,0)})),mx=Math.max(1,...W.map(w=>w.min)),c=W[wk];
+ let st=0;for(let k=W[7].log.length>=D.goal?0:1;k<500&&inWeek(k).log.length>=D.goal;k++)st++;
+ const tot=ACTS.map(a=>{const l=D.log.filter(e=>e.act===a.id);return{a,n:l.length,min:l.reduce((s,e)=>s+e.min,0),d:l.reduce((s,e)=>s+(e.dist||0),0)}}).filter(x=>x.n).sort((x,y)=>y.min-x.min),tm=tot[0].min;
+ const all=sorted(),show=V.all?all:all.slice(0,10),dm=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
+ return`<h1>Progrès</h1><div class="figs"><span><b>${D.log.length}</b>séance${D.log.length>1?'s':''}</span><span><b>${nb(D.log.reduce((s,e)=>s+e.min,0)/60,1)} h</b>au total</span><span><b>${st}</b>semaine${st>1?'s':''} réussie${st>1?'s':''} de suite</span></div>
+ <h2>Minutes par semaine</h2><p class="soft" id="wk">Semaine du ${dm(c.a)} : <b>${nb(c.min)} min</b>, ${c.log.length} séance${c.log.length>1?'s':''}</p>
+ <div class="chart">${W.map((w,i)=>`<button data-a="wk" data-i="${i}" aria-pressed="${i===wk}" aria-label="Semaine du ${dm(w.a)}, ${w.min} minutes, ${w.log.length} séances">${i===wk||w.min===mx?nb(w.min):''}<i style="height:${w.min?Math.max(2,w.min/mx*82):0}%"></i></button>`).join('')}</div><div class="axis">${W.map(w=>`<span>${dm(w.a)}</span>`).join('')}</div>
+ <h2>Par activité</h2>${tot.map(x=>`<div class="act"><b>${x.a.nom}</b><span>${nb(x.min)} min${x.d?', '+(x.a.dist==='m'?nb(x.d)+' m':nb(x.d,1)+' km'):''}</span><div class="t"><i style="width:${x.min/tm*100}%;background:${x.a.c}"></i></div></div>`).join('')}
+ <h2>Historique</h2>${show.map(e=>{const a=act(e.act);return`<button class="item" data-a="edit" data-id="${esc(e.id)}"><i class="dot" style="background:${a.c}"></i><span style="flex:1"><b>${esc(e.nom&&e.nom!=='Séance libre'?a.nom+', '+e.nom:a.nom)}</b><span class="soft small">${[quand(e.date),['','facile','correct','difficile'][e.effort],e.bande&&'résistance '+e.bande.toLowerCase(),allure(e)].filter(Boolean).join(', ')}${e.note?'<br>'+esc(e.note):''}</span></span><span class="n">${dist(e)?dist(e)+'<br>':''}${nb(e.min)} min</span></button>`}).join('')}
+ ${all.length>show.length?`<button class="link" data-a="all">Afficher les ${all.length} séances</button>`:''}<p style="margin-top:20px"><button class="btn wide" data-a="manual">Noter une séance</button></p>`},
+set(){return`<h1>Réglages</h1><h2>Objectif</h2><div class="row" style="justify-content:space-between"><span>${D.goal} séance${D.goal>1?'s':''} par semaine</span><span class="row"><button class="btn" data-a="goal" data-d="-1" aria-label="Diminuer">−</button><button class="btn" data-a="goal" data-d="1" aria-label="Augmenter">+</button></span></div>
+ <h2>Pendant la séance</h2>${[['son','Signaux sonores'],['voix','Annonces vocales'],['tempo','Battement du tempo en danse']].map(x=>`<label class="sw" for="o-${x[0]}">${x[1]}<input type="checkbox" id="o-${x[0]}" data-o="${x[0]}" ${D[x[0]]?'checked':''}></label>`).join('')}<p class="soft small" style="margin-top:10px">Si tu n’entends rien, vérifie le volume et désactive le mode silencieux de l’iPhone.</p>
+ <h2>Sauvegarde</h2><p>Tes séances sont enregistrées uniquement dans cette application, sur cet appareil. Copie la sauvegarde de temps en temps et garde-la dans Notes.</p><button class="btn wide" data-a="copy">Copier ma sauvegarde</button>
+ <label for="imp">Restaurer une sauvegarde</label><textarea id="imp" placeholder="Colle ici le texte copié"></textarea><p id="err" role="alert"></p><button class="btn wide" data-a="import">Restaurer</button><p class="soft small" style="margin-top:10px">La restauration ajoute les séances manquantes. Elle n’efface rien.</p>`}
+};
+const render=()=>{Technique.fermer();if(V.v==='form'&&!D.form)V={v:'home'};$('#app').innerHTML=(bad?'<div class="notice"><b>Enregistrement impossible.</b> Le stockage du navigateur est plein, bloqué ou illisible. Les nouvelles séances risquent d’être perdues.</div>':'')+(V.v!=='form'&&D.form?.fin?'<div class="notice"><b>Une séance attend d’être enregistrée.</b> <button class="link" data-a="backform">Continuer</button></div>':'')+P[V.v]();
+ const t=V.v==='prog2'?1:V.v==='set'?2:V.v==='form'&&!D.form.fin?(V.from==='prog2'?1:0):0;$('#nav').innerHTML=[['home','Séances'],['prog2','Progrès'],['set','Réglages']].map((n,i)=>`<button data-a="nav" data-v="${n[0]}" ${i===t?'aria-current="page"':''}>${n[1]}</button>`).join('');if(V.v==='tech')tech(V.exo||'squat')};
+const to=v=>{V=v;render();scrollTo(0,0)};
+const tech=exo=>Technique.ouvrir($('#tech'),{exo,couleur:act('elastiques').c,change:tech,ancien:D.tech.filter(t=>t.exo===exo).slice(-5).reverse().map(t=>({...t,quand:quand(t.date)})),fini:r=>{D.tech.push({id:Date.now().toString(36),date:iso(new Date()),...r});if(!save())toast('Résultat non enregistré : stockage bloqué ou plein')}});
+const A={
+ nav:b=>to({v:b.dataset.v}),home:()=>to({v:'home'}),act:b=>to({v:'act',a:b.dataset.id||V.a}),prog:b=>to({v:'prog',a:V.a,p:b.dataset.id}),
+ tech:()=>to({v:'tech',a:'elastiques'}),
+ tour(b){const p=act(V.a).p.find(x=>x.id===V.p);D.tours[p.id]=Math.min(6,Math.max(1,tours(p)+ +b.dataset.d));save();render()},
+ start(){audio();const p=act(V.a).p.find(x=>x.id===V.p);D.run={a:V.a,p:p.id,n:tours(p),i:0,at:Date.now(),off:0,pause:false,fait:0,vus:0};save();start();say('Prépare-toi. '+p.ex[0][0])},
+ pause(){audio();pause(!D.run.pause);drawPlay()},next(){audio();go(D.run.i+1,Math.min(el(),S0.st[D.run.i].s||600));if(D.run){if(D.run.pause)D.run.pause=false,awake(true);save();drawPlay()}},
+ prev(){audio();const r=D.run;let i=r.i-1;while(i>0&&S0.st[i].rest)i--;go(Math.max(0,i),0);r.pause=false;awake(true);save();drawPlay()},
+ stop(){D.run.was=D.run.pause;pause(true);D.run.ask=1;save();drawPlay()},resume(){audio();D.run.ask=0;pause(false);drawPlay()},
+ endsave(){D.run.fait+=Math.min(D.run.off,S0.st[D.run.i].s||600);finish()},drop(){D.run=null;S0=null;clearInterval(tick);awake(false);save();drawPlay();render()},
+ manual(){const from=V.v;D.form={id:'',act:V.a||'elastiques',nom:'',date:iso(new Date()),min:'',dist:'',effort:2,bande:'Moyenne',note:''};to({v:'form',from,a:V.a})},
+ edit(b){const e=D.log.find(x=>x.id===b.dataset.id);D.form={...e,dist:e.dist??''};to({v:'form',from:'prog2'});$('#f').insertAdjacentHTML('beforeend','<p style="text-align:center"><button type="button" class="link" data-a="del">Supprimer cette séance</button></p>')},
+ seg(b){const k=b.dataset.k;D.form[k]=k==='effort'?+b.dataset.v:b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save()},
+ cancel(){const f=D.form,fr=V.from;D.form=null;save();to({v:fr==='act'?'act':fr==='prog2'?'prog2':'home',a:V.a});if(f.fin)toast('Séance non enregistrée',()=>{D.form=f;to({v:'form'})})},
+ del(){const e=D.log.find(x=>x.id===D.form.id);D.log=D.log.filter(x=>x!==e);D.form=null;save();to({v:'prog2'});toast('Séance supprimée',()=>{D.log.push(e);save();render()})},
+ undo(){const u=undo;$('#toast').hidden=true;u?.()},backform:()=>to({v:'form'}),wk(b){wk=+b.dataset.i;render()},all(){V.all=1;render()},
+ goal(b){D.goal=Math.min(14,Math.max(1,D.goal+ +b.dataset.d));save();render()},
+ async copy(){const t=JSON.stringify({app:'sport',v:1,goal:D.goal,log:D.log,tech:D.tech});try{await navigator.clipboard.writeText(t);toast('Sauvegarde copiée')}catch{const i=$('#imp');i.value=t;i.focus();i.select();$('#err').textContent='Copie automatique refusée : copie le texte sélectionné ci-dessus.'}},
+ import(){try{const o=JSON.parse($('#imp').value),l=o.log.filter(ok).map(clean),have=new Set(D.log.map(e=>e.id)),n=l.filter(e=>!have.has(e.id)&&have.add(e.id));D.log.push(...n);const ht=new Set(D.tech.map(t=>t.id));D.tech.push(...(o.tech||[]).filter(okT).map(cleanT).filter(t=>!ht.has(t.id)));const s=save();render();toast(s?n.length+(n.length>1?' séances ajoutées':' séance ajoutée'):'Enregistrement impossible')}catch{$('#err').textContent='Ce texte n’est pas une sauvegarde valide. Copie-la en entier, de la première à la dernière accolade.'}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b)});
+document.addEventListener('input',e=>{const t=e.target;if(D.form&&t.closest('#f')){D.form[t.id]=t.value;if(t.id==='act')render();save()}if(t.dataset.o){D[t.dataset.o]=t.checked;save()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=D.form,num=v=>{v=String(v??'').trim().replace(',','.');return v===''?null:Number(v)},min=num(f.min),d=act(f.act).dist?num(f.dist):null,er=t=>$('#err').textContent=t;
+ if(!(min>0&&min<=1440))return er('Indique une durée entre 1 et 1440 minutes.');if(d!==null&&!(d>=0&&d<(act(f.act).dist==='m'?50000:500)))return er('Vérifie la distance.');
+ if(!f.date||f.date>iso(new Date()))return er('Choisis une date passée ou celle d’aujourd’hui.');
+ const n=clean({...f,id:f.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),min,dist:d||null,bande:f.act==='elastiques'?f.bande:null});if(!ok(n))return er('Vérifie la date.');
+ const old=D.log;D.log=[...old.filter(x=>x.id!==n.id),n];D.form=null;if(!save()){D.log=old;D.form=f;return er('Enregistrement impossible : le stockage du navigateur est bloqué ou plein.')}
+ try{navigator.storage?.persist?.()}catch{}wk=7;to({v:'prog2'});toast('Séance enregistrée')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(D.run&&S0){ctx?.resume?.();if(!D.run.pause)awake(true);loop()}else if(!D.form&&V.v!=='tech'&&V.v!=='set')render()}});
+/* ---------- 5. DÉMARRAGE ---------- */
+if(D.form)V={v:D.form.fin||!D.form.id?'form':'home'};if(V.v==='home')D.form=null;
+render();
+if(D.run){if(find())start();else{D.run=null;save()}}
+/* hors connexion : actif seulement sur un vrai hébergement, pas dans l'aperçu intégré */
+if('serviceWorker'in navigator&&window===window.top&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

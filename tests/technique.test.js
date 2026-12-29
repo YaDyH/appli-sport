@@ -1,0 +1,25 @@
+// silhouettes de synthèse : on connaît les angles, on vérifie que l'analyse les retrouve
+const fs=require('fs'),assert=require('assert');global.window={};eval(fs.readFileSync(__dirname+'/../technique.js','utf8'));const T=window.Technique;
+const rad=d=>d*Math.PI/180;let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647-.5;
+const add=(p,d,l)=>[p[0]+Math.sin(rad(d))*l,p[1]-Math.cos(rad(d))*l,.9]; // d : direction depuis la verticale
+function img(j){ // j: tronc, genou, coude, bras (angle hanche-épaule-coude), tibia
+ const P=Array.from({length:33},()=>[0,0,.9]);const ch=[300,560,.9],ge=add(ch,j.tibia||0,110),ha=add(ge,(j.tibia||0)-(180-j.genou),110),ep=add(ha,j.tronc,130);
+ const co=add(ep,j.tronc+180-j.bras,75),po=add(co,j.tronc+180-j.bras-(180-j.coude),70);
+ const set=(k,p)=>{P[k]=p.map((v,i)=>i<2?v+rnd()*(j.bruit??3):v);P[k+1]=P[k].map((v,i)=>i<2?v+rnd()*8:v)};set(11,ep);set(13,co);set(15,po);set(23,ha);set(25,ge);set(27,ch);set(29,[285,570-(j.talon||0),.9]);set(31,[330,572,.9]);return P}
+const mk=(n,f,per=3)=>{const o=[];for(let i=0;i<(n*per+1.5)*12;i++){const t=i/12,u=t<.75||t>n*per+.75?0:(1-Math.cos(2*Math.PI*(t-.75)/per))/2;o.push({t,h:640,p:img(f(u))})}return o};
+const go=(id,n,f,per)=>{const r=T.analyse(mk(n,f,per),id);if(r.erreur)return r.erreur;return{n:r.reps.length,ok:r.reps.filter(x=>x.ok).length,ko:[...new Set(r.reps.flatMap(x=>x.ck.map((c,i)=>c.ok?0:T.EXOS[id].ck[i].nom)).filter(Boolean))].join()}};
+const B={genou:176,coude:170,bras:10,tronc:3};
+const eq=(a,n,ok,ko)=>{assert.deepEqual(a,{n,ok,ko},JSON.stringify(a));console.log('ok',JSON.stringify(a))};
+eq(go('squat',5,u=>({...B,genou:176-86*u,tibia:25*u,tronc:3+35*u})),5,5,'');
+eq(go('squat',4,u=>({...B,genou:176-55*u,tibia:20*u,tronc:3+25*u})),4,0,'Profondeur');
+eq(go('squat',4,u=>({...B,genou:176-86*u,tibia:25*u,tronc:3+35*u,talon:25*u})),4,0,'Talons au sol');
+eq(go('squat',4,u=>({...B,genou:176-86*u,tibia:25*u,tronc:3+35*u}),1.3),4,0,'Mouvement contrôlé');
+eq(go('fente',3,u=>({...B,genou:176-86*u,tronc:3+42*u})),3,0,'Buste droit');
+eq(go('terre',3,u=>({...B,genou:176-25*u,tronc:3+65*u})),3,3,'');
+eq(go('biceps',6,u=>({...B,coude:170-125*u})),6,6,'');
+eq(go('biceps',4,u=>({...B,coude:170-125*u,bras:10+45*u})),4,0,'Coudes fixes');
+eq(go('tirage',4,u=>({...B,coude:165-95*u,bras:60-60*u,tronc:5-0*u})),4,4,'');
+eq(go('tirage',4,u=>({...B,coude:165-95*u,bras:60-60*u,tronc:3+25*u})),4,0,'Buste stable');
+eq(go('epaules',4,u=>({...B,coude:60+110*u,bras:60+110*u})),4,4,'');
+eq(go('epaules',4,u=>({...B,coude:60+80*u,bras:60+100*u})),4,0,'Bras tendus en haut');
+console.log(go('squat',0,u=>B));console.log(T.analyse([{t:0,p:null}],'squat').erreur);

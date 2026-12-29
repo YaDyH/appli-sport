@@ -1,1 +1,19 @@
-# appli-sport
+# Appli sport
+
+Application web installable (PWA) : séances guidées pour les élastiques, les étirements, la course à pied, la natation et la danse, contrôle de la technique par vidéo et suivi des progrès.
+
+Les séances et les vidéos restent sur l'appareil. Rien n'est envoyé à un serveur.
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | L'application : contenu des séances, minuteur, journal |
+| `technique.js` | Contrôle de la technique à partir d'une vidéo de profil |
+| `sw.js` | Copie locale des fichiers, pour l'usage hors connexion |
+| `manifest.webmanifest`, `icon-*.png` | Nom et icône sur l'écran d'accueil |
+| `mediapipe/` | Détection du corps, MediaPipe 0.10.21 (Google, licence Apache 2.0) |
+| `.nojekyll` | Demande à GitHub Pages de publier les fichiers tels quels |
+
+Tester en local : `npx http-server -p 8080`, puis ouvrir `http://localhost:8080`.
+Tester l'analyse : `node tests/technique.test.js`.
+
+À chaque modification des fichiers, augmenter le numéro `sport-N` dans `sw.js`.
