@@ -1,10 +1,73 @@
 // Service worker : garde une copie des fichiers pour que l'application s'ouvre sans réseau.
-const CACHE = 'sport-2';
-const FILES = ['./', 'technique.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'sport-3';
+const FILES = [
+  './',
+  'technique.js',
+  'manifest.webmanifest',
+  'icon-180.png',
+  'icon-512.png',
+  'demo/demo.js',
+  'demo/three.module.min.js',
+  'demo/three.core.min.js',
+  'fonts/texte-400.woff2',
+  'fonts/texte-600.woff2',
+  'fonts/titre.woff2',
+  'img/arriere-de-la-cuisse.webp',
+  'img/bassin.webp',
+  'img/bras-et-jambes.webp',
+  'img/cage-thoracique.webp',
+  'img/carre.webp',
+  'img/chat-et-vache.webp',
+  'img/course-facile.webp',
+  'img/course.webp',
+  'img/crawl-rattrape.webp',
+  'img/crawl-regulier.webp',
+  'img/crawl.webp',
+  'img/developpe-debout.webp',
+  'img/developpe-epaules.webp',
+  'img/dos.webp',
+  'img/ecarte-d-elastique.webp',
+  'img/enchainement.webp',
+  'img/epaules.webp',
+  'img/extension-des-triceps.webp',
+  'img/fente-arriere.webp',
+  'img/fente-basse.webp',
+  'img/fessier-allonge.webp',
+  'img/fessier.webp',
+  'img/flexion-des-bras.webp',
+  'img/genoux-a-la-poitrine.webp',
+  'img/grande-extension.webp',
+  'img/improvisation.webp',
+  'img/inclinaison-du-buste.webp',
+  'img/jambes-avec-planche.webp',
+  'img/lentement.webp',
+  'img/mambo-avant-et-arriere.webp',
+  'img/mambo-de-cote.webp',
+  'img/marche-rythmee.webp',
+  'img/marche.webp',
+  'img/merengue.webp',
+  'img/mollet.webp',
+  'img/papillon.webp',
+  'img/pas-croise.webp',
+  'img/pas-lateraux.webp',
+  'img/pas-touche.webp',
+  'img/planche.webp',
+  'img/poitrine.webp',
+  'img/pont-fessier.webp',
+  'img/posture-de-l-enfant.webp',
+  'img/quadriceps.webp',
+  'img/rotation-du-dos-au-sol.webp',
+  'img/souleve-de-terre.webp',
+  'img/squat.webp',
+  'img/talons-fesses.webp',
+  'img/tirage-assis.webp',
+  'img/trot.webp',
+  'img/vite.webp',
+];
 
 // À l'installation : télécharger et ranger tous les fichiers.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 // À l'activation : supprimer les anciennes copies de cette application.
