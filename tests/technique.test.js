@@ -23,3 +23,10 @@ eq(go('tirage',4,u=>({...B,coude:165-95*u,bras:60-60*u,tronc:3+25*u})),4,0,'Bust
 eq(go('epaules',4,u=>({...B,coude:60+110*u,bras:60+110*u})),4,4,'');
 eq(go('epaules',4,u=>({...B,coude:60+80*u,bras:60+100*u})),4,0,'Bras tendus en haut');
 console.log(go('squat',0,u=>B));console.log(T.analyse([{t:0,p:null}],'squat').erreur);
+
+// note, vitesse et trajectoire
+{const f=u=>({...B,genou:176-86*u,tibia:25*u,tronc:3+35*u}),r=T.analyse(mk(5,f),'squat');assert.equal(r.note,100);assert(Math.abs(r.perte)<10,'vitesse stable '+r.perte);assert(r.reps.every(x=>x.trace.length>10));
+const m=T.analyse(mk(4,u=>({...f(u),genou:176-61*u})),'squat');assert(m.note<100&&m.note>70,'note partielle '+m.note);
+// répétitions de plus en plus lentes : durées 2,4 à 4 s
+const o=[];let t0=.75;for(const per of[2.4,2.4,3,3.5,4]){for(let k=0;k<per*12;k++)o.push([t0+k/12,(1-Math.cos(2*Math.PI*k/12/per))/2]);t0+=per}for(let k=0;k<9;k++)o.push([t0+k/12,0]);
+const z=T.analyse(o.map(([t,u])=>({t,h:640,p:img(f(u))})),'squat');assert.equal(z.reps.length,5);assert(z.perte>32&&z.perte<48,'attendu 40, obtenu '+z.perte);console.log('ok note',m.note,'perte stable',r.perte,'perte 40 % ->',z.perte)}

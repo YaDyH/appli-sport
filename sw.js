@@ -1,5 +1,5 @@
 // Service worker : garde une copie des fichiers pour que l'application s'ouvre sans réseau.
-const CACHE = 'sport-4';
+const CACHE = 'sport-5';
 const FILES = [
   './',
   'technique.js',

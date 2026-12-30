@@ -152,7 +152,7 @@ const jour=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const act=id=>ACTS.find(a=>a.id===id),nb=(n,d=0)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d});
 const ok=e=>e&&typeof e.id==='string'&&act(e.act)&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&iso(jour(e.date))===e.date&&e.min>0&&e.min<=1440&&(e.dist==null||e.dist>=0);
 const clean=e=>({id:e.id,act:e.act,nom:String(e.nom||'Séance libre').slice(0,80),date:e.date,min:+e.min,dist:e.dist==null?null:+e.dist,effort:[1,2,3].includes(e.effort)?e.effort:2,bande:['Légère','Moyenne','Forte'].includes(e.bande)?e.bande:null,note:String(e.note||'').slice(0,500)});
-const okT=t=>t&&typeof t.id==='string'&&Technique.EXOS[t.exo]&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&t.reps>0&&t.ok>=0&&t.ok<=t.reps,cleanT=t=>({id:t.id,date:t.date,exo:t.exo,reps:+t.reps,ok:+t.ok});
+const okT=t=>t&&typeof t.id==='string'&&Technique.EXOS[t.exo]&&/^\d{4}-\d\d-\d\d$/.test(t.date)&&t.reps>0&&t.ok>=0&&t.ok<=t.reps,cleanT=t=>({id:t.id,date:t.date,exo:t.exo,reps:+t.reps,ok:+t.ok,note:t.note>=0&&t.note<=100?+t.note:null});
 let D={log:[],goal:3,son:true,voix:true,tempo:true,tours:{},run:null,form:null,tech:[]},bad=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){D={...D,...o};D.log=(o.log||[]).filter(ok).map(clean);D.tech=(o.tech||[]).filter(okT).map(cleanT)}}catch{bad=true}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));bad=false}catch{bad=true}return!bad};
