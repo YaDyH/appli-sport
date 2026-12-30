@@ -1,14 +1,17 @@
 // Service worker : garde une copie des fichiers pour que l'application s'ouvre sans réseau.
-const CACHE = 'sport-3';
+const CACHE = 'sport-4';
 const FILES = [
   './',
   'technique.js',
   'manifest.webmanifest',
   'icon-180.png',
   'icon-512.png',
+  'demo/corps.bin',
   'demo/demo.js',
-  'demo/three.module.min.js',
+  'demo/detail.webp',
+  'demo/muscles.png',
   'demo/three.core.min.js',
+  'demo/three.module.min.js',
   'fonts/texte-400.woff2',
   'fonts/texte-600.woff2',
   'fonts/titre.woff2',
