@@ -1,13 +1,13 @@
 # Appli sport
 
-Application web installable (PWA) : séances guidées pour les élastiques, les étirements, la course à pied, la natation et la danse, contrôle de la technique par vidéo et suivi des progrès.
+Application web installable (PWA) : séances guidées pour les élastiques, le poids du corps, les étirements, la course à pied, la natation et la danse, contrôle de la technique par vidéo et suivi des progrès.
 
 Les séances et les vidéos restent sur l'appareil. Rien n'est envoyé à un serveur.
 
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | L'application : contenu des séances, minuteur, journal |
-| `technique.js` | Contrôle de la technique à partir d'une vidéo de profil |
+| `technique.js` | Contrôle de la technique à partir d'une vidéo, et comptage en direct avec la caméra |
 | `demo/demo.js` | Démonstrations : un personnage 3D animé pour chaque exercice (Three.js 0.180, licence MIT) |
 | `demo/corps.bin`, `detail.webp`, `muscles.png` | Corps du personnage : maillage et squelette MakeHuman (licence CC0), relief et numéros des muscles ajoutés pour cette application |
 | `img/` | Images des exercices, fabriquées à partir de ces démonstrations |

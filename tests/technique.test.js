@@ -30,3 +30,16 @@ const m=T.analyse(mk(4,u=>({...f(u),genou:176-61*u})),'squat');assert(m.note<100
 // répétitions de plus en plus lentes : durées 2,4 à 4 s
 const o=[];let t0=.75;for(const per of[2.4,2.4,3,3.5,4]){for(let k=0;k<per*12;k++)o.push([t0+k/12,(1-Math.cos(2*Math.PI*k/12/per))/2]);t0+=per}for(let k=0;k<9;k++)o.push([t0+k/12,0]);
 const z=T.analyse(o.map(([t,u])=>({t,h:640,p:img(f(u))})),'squat');assert.equal(z.reps.length,5);assert(z.perte>32&&z.perte<48,'attendu 40, obtenu '+z.perte);console.log('ok note',m.note,'perte stable',r.perte,'perte 40 % ->',z.perte)}
+
+// comptage en direct : images reçues une par une
+{const vif=(id,n,f,per=3,o={})=>{const K=T.compteur(id);let reps=[],courts=0;mk(n,f,per).forEach((x,i)=>{if(o.trou&&i>50&&i<50+o.trou)x.p=null;const q=o.tourne&&x.p?x.p.map(p=>[600-p[1],p[0],p[2]]):x.p,r=K.pousser(q,x.t);if(r.rep)reps.push(r.rep);if(r.court)courts++});return{n:reps.length,ok:reps.filter(r=>r.ok).length,courts,cue:reps.find(r=>r.cue)?.cue}};
+const v=(a,b)=>{for(const k in b)assert.equal(a[k],b[k],k+' '+JSON.stringify(a));console.log('ok direct',JSON.stringify(a))};
+const sq=u=>({...B,genou:176-86*u,tibia:25*u,tronc:3+35*u});
+v(vif('squat',5,sq),{n:5,ok:5,courts:0});v(vif('squat',5,sq,3,{trou:4}),{n:5});
+v(vif('squat',4,u=>({...sq(u),genou:176-45*u})),{n:0,courts:4});v(vif('squat',4,u=>({...sq(u),genou:176-64*u})),{n:4,ok:0});
+v(vif('squat',0,u=>B),{n:0,courts:0});v(vif('biceps',6,u=>({...B,coude:170-125*u})),{n:6,ok:6});
+v(vif('epaules',4,u=>({...B,coude:60+110*u,bras:60+110*u})),{n:4,ok:4});v(vif('tirage',4,u=>({...B,coude:165-95*u,bras:60-60*u})),{n:4,ok:4});
+v(vif('pompes',5,u=>({...B,coude:172-90*u,bras:75-45*u,tronc:3}),3,{tourne:1}),{n:5,ok:5});
+v(vif('pompes',3,u=>({...B,genou:140,coude:172-90*u,bras:75-45*u,tronc:10}),3,{tourne:1}),{n:3,ok:0});
+v(vif('pompes',3,u=>({...B,coude:172-90*u,bras:75-45*u,tronc:3})),{n:0}); // debout : ne compte pas
+v(vif('jack',6,u=>({...B,bras:15+140*u}),1.2),{n:6});v(vif('terre',3,u=>({...B,genou:176-25*u,tronc:3+65*u})),{n:3,ok:3});}
