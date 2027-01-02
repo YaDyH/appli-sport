@@ -20,6 +20,8 @@ Les séances et les vidéos restent sur l'appareil. Rien n'est envoyé à un ser
 Tester en local : `npx http-server -p 8080`, puis ouvrir `http://localhost:8080`.
 Tester l'analyse : `node tests/technique.test.js`.
 
-Les muscles allumés pour chaque exercice se règlent dans `index.html`, constante `MU` : avant le point-virgule les muscles prioritaires, après les muscles secondaires.
+Les muscles allumés pour chaque exercice se règlent dans `index.html`, constante `MU` : avant le point-virgule les muscles prioritaires, après les muscles secondaires. La recherche par muscle utilise la même constante.
+
+Idée de la recherche par muscle : [Gym Guide](https://thegymguide.github.io/). Le choix des nouveaux exercices s'appuie sur [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense). Textes et animations sont propres à cette application.
 
 À chaque modification des fichiers, augmenter le numéro `sport-N` dans `sw.js`.

@@ -7,11 +7,11 @@ const V = (a, b, c) => new T.Vector3(a, b, c), rad = Math.PI / 180;
 const CUISSE = .435, TIBIA = .448, BRAS = .258, AVANT = .264, VERT = '#b9f23c';
 
 /* ---------- Poses ---------- */
-const DEBOUT = { h: [0, .94, 0], pe: [0, 0, 0], ch: [0, 0, 0], te: [0, 0, 0], ml: [.27, .86, .05], mr: [-.27, .86, .05], pl: [.12, .07, 0], pr: [-.12, .07, 0], al: [0, 12, 0], ar: [0, -12, 0], gl: [.15, 0, 1], gr: [-.15, 0, 1], cl: [.4, -.3, -1], cr: [-.4, -.3, -1] };
+const DEBOUT = { h: [0, .94, 0], pe: [0, 0, 0], ch: [0, 0, 0], te: [0, 0, 0], ml: [.27, .86, .05], mr: [-.27, .86, .05], pl: [.12, .07, 0], pr: [-.12, .07, 0], al: [0, 12, 0], ar: [0, -12, 0], gl: [.15, 0, 1], gr: [-.15, 0, 1], cl: [.4, -.3, -1], cr: [-.4, -.3, -1], ep: [0] };
 const P = (o, b = DEBOUT) => ({ ...b, ...o });
 const sym = o => { const r = { ...o }, m = v => [-v[0], ...v.slice(1)], a = v => [v[0], -v[1], -v[2]]; for (const [l, d, f] of [['ml', 'mr', m], ['pl', 'pr', m], ['al', 'ar', a], ['gl', 'gr', m], ['cl', 'cr', m]]) if (o[l]) r[d] = f(o[l]); return r };
 const S = (o, b) => P(sym(o), b);
-const inv = p => { const m = v => [-v[0], v[1], v[2]], a = v => [v[0], -v[1], -v[2]]; return { h: m(p.h), pe: a(p.pe), ch: a(p.ch), te: a(p.te), ml: m(p.mr), mr: m(p.ml), pl: m(p.pr), pr: m(p.pl), al: a(p.ar), ar: a(p.al), gl: m(p.gr), gr: m(p.gl), cl: m(p.cr), cr: m(p.cl) } };
+const inv = p => { const m = v => [-v[0], v[1], v[2]], a = v => [v[0], -v[1], -v[2]]; return { h: m(p.h), pe: a(p.pe), ch: a(p.ch), te: a(p.te), ml: m(p.mr), mr: m(p.ml), pl: m(p.pr), pr: m(p.pl), al: a(p.ar), ar: a(p.al), gl: m(p.gr), gr: m(p.gl), cl: m(p.cr), cr: m(p.cl), ep: p.ep } };
 const lisse = t => t * t * (3 - 2 * t);
 const mix = (a, b, t) => { const r = {}; for (const k in a) r[k] = Array.from({ length: Math.max(a[k].length, b[k].length) }, (_, i) => (a[k][i] || 0) + ((b[k][i] || 0) - (a[k][i] || 0)) * t); return r };
 /* suite de positions clés : [[pose, durée de maintien, durée vers la suivante], ...] */
@@ -88,6 +88,26 @@ const D = {
   'Relevé de buste': { a: aller(S({ ml: [.16, .32, .12], cl: [1, .2, -.2] }, DOS), S({ h: [0, .13, 0], pe: [-84, 0, 0], ch: [-58, 0, 0], te: [18, 0, 0], ml: [.15, .46, .22], cl: [1, .2, -.2] }, DOS), 1.1, 1.5, .5), cam: [66, 14] },
   'Superman': { a: aller(VENTRE, S({ h: [0, .13, 0], pe: [86, 0, 0], ch: [68, 0, 0], te: [-14, 0, 0], ml: [.2, .5, .86], pl: [.13, .34, -.82], cl: [1, .1, 0] }, VENTRE), 1.2, 1.5, .8), cam: [66, 16] },
   'Oiseau et chien': { a: (() => { const b = P({ ml: [.16, .62, .78], cl: [1, -.3, 0], pr: [-.1, .56, -1.08], ar: [80, 0, 0], gr: [0, -1, 0], te: [-14, 0, 0] }, QUATRE); return cles([[QUATRE, .2, 1], [b, .8, 1], [QUATRE, .2, 1], [inv(b), .8, 1]]) })(), cam: SOL },
+
+  'Tirage penché': { a: aller(S({ h: [0, .84, -.24], pe: [55, 0, 0], ch: [58, 0, 0], te: [-26, 0, 0], ml: [.2, .6, .16], gl: [.1, 0, 1], cl: [.3, .5, -1] }), S({ h: [0, .84, -.24], pe: [55, 0, 0], ch: [56, 0, 0], te: [-26, 0, 0], ml: [.24, .9, -.04], gl: [.1, 0, 1], cl: [.3, .6, -1] }), 1, 1.6, .5), cam: [118, 14], e: [['ml', 'pl'], ['mr', 'pr']] },
+  'Élévations latérales': { a: aller(S({ ...LARGE, ml: [.27, .88, .07] }), S({ ...LARGE, ml: [.7, 1.36, .12], cl: [.2, -.4, -1] }), 1.1, 1.7), cam: [24, 8], e: [['ml', 'pl'], ['mr', 'pr']] },
+  'Haussement d’épaules': { a: aller(S({ ml: [.27, .87, .03] }), S({ ep: [24], ml: [.27, .93, .03] }), .8, 1.3, .5), cam: [158, 10], e: [['ml', 'pl'], ['mr', 'pr']] },
+  'Extension au-dessus de la tête': { a: (() => { const o = { pl: [.1, .07, .16], pr: [-.1, .1, -.3], ar: [25, 0, 0], h: [0, .91, -.05], cl: [.25, 1, .35], cr: [-.25, 1, .35] }; return aller(P({ ...o, ml: [.07, 1.52, -.2], mr: [-.07, 1.52, -.2] }), P({ ...o, ml: [.09, 1.9, -.03], mr: [-.09, 1.9, -.03] }), 1, 1.7) })(), cam: [126, 8], e: [['ml', 'pr'], ['mr', 'pr']] },
+  'Flexion prise marteau': { a: aller(S({ ml: [.25, .87, .1], cl: [.2, -.4, -1] }), S({ ml: [.25, 1.31, .25], cl: [.15, -1, -.3] }), 1, 1.8), cam: [64, 8], e: [['ml', 'pl'], ['mr', 'pr']] },
+  'Mollets avec élastique': { a: aller(S({ ml: [.2, 1.43, .12], cl: [.3, -1, .3] }), S({ h: [0, 1, .03], ml: [.2, 1.49, .15], cl: [.3, -1, .3], pl: [.12, .13, .03], al: [30, 12, 0] }), .9, 1.5, .6), cam: [122, 8], e: [['ml', 'pl'], ['mr', 'pr']] },
+  'Squat sumo': { a: aller(S({ h: [0, .86, 0], pl: [.38, .07, 0], al: [0, 38, 0], gl: [.8, 0, .8], ml: [.05, 1.15, .32], cl: [1, -.6, 0] }), S({ h: [0, .52, -.1], pe: [16, 0, 0], ch: [14, 0, 0], te: [-10, 0, 0], pl: [.38, .07, 0], al: [0, 38, 0], gl: [.8, 0, .8], ml: [.05, .88, .3], cl: [1, -.6, 0] }), 1.8, 1.2), cam: [14, 8] },
+  'Fente latérale': { a: (() => { const o = { pl: [.5, .07, 0], pr: [-.5, .07, 0], ml: [.05, 1.14, .3], mr: [-.05, 1.14, .3], cl: [1, -.6, 0], cr: [-1, -.6, 0], al: [0, 14, 0], ar: [0, -14, 0], gl: [.3, 0, 1], gr: [-.3, 0, 1] }, m = P({ ...o, h: [0, .84, 0] }), b = P({ ...o, h: [.3, .54, -.2], pe: [30, 0, 0], ch: [30, 0, 0], te: [-20, 0, 0], ml: [.35, .92, .28], mr: [.25, .92, .28] }); return cles([[m, .15, 1.3], [b, .25, 1.1], [m, .15, 1.3], [inv(b), .25, 1.1]]) })(), cam: [16, 8] },
+  'Montée sur la pointe des pieds': { a: aller(S({ ml: [.21, .96, .02], cl: [1, 0, -.7] }), S({ h: [0, 1, .03], ml: [.21, 1.02, .05], cl: [1, 0, -.7], pl: [.12, .13, .03], al: [30, 12, 0] }), .9, 1.5, .6), cam: [136, 8] },
+  'Relevé de pointes': { a: aller(S({ h: [0, .93, -.08], pe: [-4, 0, 0], ch: [-2, 0, 0], pl: [.11, .07, .16], ml: [.26, .88, -.06] }), S({ h: [0, .93, -.08], pe: [-4, 0, 0], ch: [-2, 0, 0], pl: [.11, .075, .16], al: [-30, 8, 0], ml: [.26, .88, -.06] }), .8, 1.2, .5), cam: [40, 8], mur: -.34 },
+  'Chaise': { a: tenir(S({ h: [0, .51, -.13], pe: [-2, 0, 0], pl: [.13, .07, .31], ml: [.24, .6, .1], cl: [.6, 0, -1] })), cam: [54, 10], mur: -.38 },
+  'Pont sur une jambe': { a: aller(P({ pl: [.1, .5, .74], al: [-60, 0, 0] }, DOS), P({ h: [0, .35, .03], pe: [-116, 0, 0], ch: [-112, 0, 0], te: [25, 0, 0], pl: [.1, .74, .8], al: [-60, 0, 0] }, DOS), 1, 1.5, .8), cam: [66, 14] },
+  'Pompes serrées': { a: aller(S({ ml: [.08, .06, .33], cl: [.4, .2, -1] }, POMPE), S({ h: [0, .2, -.06], pe: [83, 0, 0], ch: [83, 0, 0], te: [-18, 0, 0], ml: [.09, .06, .3], cl: [.35, .6, -1] }, POMPE), 1.6, 1.1), cam: [58, 20] },
+  'Tirage au sol': { a: aller(S({ ch: [78, 0, 0], ml: [.2, .24, .92] }, VENTRE), S({ ch: [72, 0, 0], te: [-10, 0, 0], ml: [.36, .24, .46], cl: [.7, .2, -1] }, VENTRE), 1.1, 1.5, .5), cam: [100, 34] },
+  'Rotation russe': { a: (() => { const b = P({ h: [0, .13, -.15], pe: [-26, 8, 0], ch: [-20, 42, 0], te: [10, -16, 0], ml: [.38, .34, .08], mr: [.3, .36, .14], cl: [.6, .2, -1], cr: [-.6, -.4, .2], pl: [.1, .07, .44], pr: [-.1, .07, .44], al: [0, 0, 0], ar: [0, 0, 0], gl: [0, 1, .2], gr: [0, 1, .2] }); return cles([[b, .25, .9], [inv(b), .25, .9]]) })(), cam: [34, 14] },
+  'Gainage latéral': { a: tenir(P({ h: [0, .34, -.05], pe: [76, 0, 0, -90], ch: [76, 0, 0, -90], ml: [-.25, .05, .38], cl: [0, -1, 0], mr: [-.03, .5, .05], cr: [.3, 1, 0], pl: [0, .07, -.88], pr: [-.03, .17, -.88], al: [0, -90, -90], ar: [0, -90, -90], gl: [-1, 0, 0], gr: [-1, 0, 0] })), cam: [-62, 14] },
+  'Relevé de jambes': { a: aller(S({ pl: [.08, .14, .87], al: [-60, 0, 0], ml: [.27, .05, .0] }, DOS), S({ pl: [.08, .9, .26], al: [-135, 0, 0], ml: [.27, .05, .0], gl: [0, .3, -1] }, DOS), 1.3, 1.9, .3), cam: [66, 14] },
+  /* corps immobile, pour choisir un muscle */
+  'Corps': { a: (p => () => p)(S({ ml: [.42, .9, .06], pl: [.15, .07, 0], al: [0, 14, 0] })), cam: [0, 4] },
 
   'Chat et vache': { a: cles([[S({ ch: [116, 0, 0], pe: [62, 0, 0], h: [0, .54, -.2], te: [40, 0, 0], cl: [.3, 0, -1] }, QUATRE), .7, 1.6], [S({ ch: [66, 0, 0], pe: [112, 0, 0], h: [0, .48, -.22], te: [-35, 0, 0] }, QUATRE), .7, 1.6]]), cam: [80, 26] },
   'Posture de l’enfant': { a: tenir(S({ h: [0, .27, -.42], pe: [102, 0, 0], ch: [106, 0, 0], te: [10, 0, 0], ml: [.16, .05, .55], pl: [.1, .06, -.52], al: [88, 0, 0], gl: [.15, -.2, 1], cl: [1, .3, 0] })), cam: [66, 20] },
@@ -171,7 +191,8 @@ f*=1.-smoothstep(.15,.8,dt.b); vec3 corps=mix(vec3(.013,.0145,.0145),vec3(.004),
   const mur = new T.Mesh(new T.BoxGeometry(1.3, 2.1, .06), new T.MeshStandardMaterial({ color: '#3a3e3e', roughness: .9, fog: false })); mur.receiveShadow = true; g.add(mur);
   const pl = new T.Mesh(new T.BoxGeometry(.32, .04, .42), new T.MeshStandardMaterial({ color: '#8d9693', roughness: .6, fog: false })); g.add(pl);
   const traits = Array.from({ length: 7 }, () => { const m = new T.Mesh(new T.PlaneGeometry(.5, .025), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .14, fog: false })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2; s.add(m); return m });
-  return { r, s, cam, g, sol, rond, B, R, iO, E, force, seg, eau, mur, pl, traits };
+  corps.boundingSphere = new T.Sphere(V(0, 1, 0), 9); const plan = document.createElement('canvas'); plan.width = ids.image.width; plan.height = ids.image.height; const px = plan.getContext('2d', { willReadFrequently: true }); px.drawImage(ids.image, 0, 0);
+  return { corps, px, r, s, cam, g, sol, rond, B, R, iO, E, force, seg, eau, mur, pl, traits };
 }
 /* articulation à deux segments : renvoie le milieu (genou, coude), l'extrémité atteinte et le côté du pli */
 const ik = (a, but, l1, l2, pole) => { const d = but.clone().sub(a); let n = d.length(); const max = (l1 + l2) * .998; d.normalize(); n = Math.min(max, Math.max(Math.abs(l1 - l2) + .02, n)); const x = (l1 * l1 - l2 * l2 + n * n) / (2 * n), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), p = pole.clone().addScaledVector(d, -pole.dot(d)); if (p.lengthSq() < 1e-6) p.set(0, 0, 1); p.normalize(); return [a.clone().addScaledVector(d, x).addScaledVector(p, h), a.clone().addScaledVector(d, n), p] };
@@ -187,7 +208,7 @@ function poser(c, p, dm) {
   for (const [k, s] of [['l', 1], ['r', -1]]) {
     const L = k.toUpperCase(), r = R[k], but = V(...p['m' + k]), dans = v => v.clone().sub(R.cou).applyQuaternion(qc).add(cou);
     // l'omoplate accompagne le bras
-    const d = but.clone().sub(dans(r.ep)), loin = borne(d.length() / .5); d.normalize().applyQuaternion(qc.clone().invert()); const qk = qc.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0, -s * 14 * d.z * loin * rad, s * (borne((d.y + .35) / 1.35) * 32 * loin - 4) * rad))), sc = dans(r.sc); M('cla' + L, sc, qk, r.sc);
+    const d = but.clone().sub(dans(r.ep)), loin = borne(d.length() / .5); d.normalize().applyQuaternion(qc.clone().invert()); const qk = qc.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0, -s * 14 * d.z * loin * rad, s * (borne((d.y + .35) / 1.35) * 32 * loin - 4 + p.ep[0]) * rad))), sc = dans(r.sc); M('cla' + L, sc, qk, r.sc);
     const ep = r.ep.clone().sub(r.sc).applyQuaternion(qk).add(sc), [co, po, pb] = ik(ep, but, BRAS, AVANT, V(...p['c' + k]).applyQuaternion(qe([0, p.ch[1], 0])));
     iO['bra' + L].matrixWorld.multiplyMatrices(repere(ep, co, pb), r.bra); iO['ava' + L].matrixWorld.multiplyMatrices(repere(co, po, pb), r.ava);
     // la main ne traverse pas le sol
@@ -221,14 +242,24 @@ function preparer(c, dm, miroir, muscles = []) {
   c.g.scale.x = miroir ? -1 : 1; c.eau.visible = !!dm.eau; c.sol.visible = c.rond.visible = !dm.eau; c.mur.visible = !!dm.mur; if (dm.mur) c.mur.position.set(0, 1.05, dm.mur + .06); c.pl.visible = !!dm.planche;
   c.force.value.fill(0); muscles.forEach((l, i) => l.forEach(m => { const k = c.E.groupes.indexOf(m); if (k > 0) c.force.value[k] = i ? .38 : 1 }));
 }
+/* muscle sous le point (x, y) de l'écran : on lance un rayon, puis on lit son numéro dans muscles.png */
+function muscleA(c, v, x, y) {
+  const b = v.getBoundingClientRect(), ry = new T.Raycaster(); ry.setFromCamera(new T.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), c.cam); const t = ry.intersectObject(c.corps)[0]; if (!t) return null;
+  const W = c.px.canvas.width, H = c.px.canvas.height, u = t.uv.x * W, w = (1 - t.uv.y) * H; // entre deux muscles, on prend le plus proche
+  for (let d = 0; d <= 26; d += 2) for (let a = 0; a < 8; a++) { const k = c.px.getImageData(Math.round(u + d * Math.cos(a * Math.PI / 4)), Math.round(w + d * Math.sin(a * Math.PI / 4)), 1, 1).data[0]; if (k && c.E.groupes[k]) return c.E.groupes[k] } return null;
+}
+let vise = null;
+export const colorer = muscles => { if (ctx) { ctx.force.value.fill(0); muscles.forEach((l, i) => l.forEach(m => { const k = ctx.E.groupes.indexOf(m); if (k > 0) ctx.force.value[k] = i ? .38 : 1 })) } };
+/* fait pivoter la vue jusqu'à cet angle : 0 de face, 180 de dos */
+export const tourner = a => vise = a;
 export function arreter() { cancelAnimationFrame(boucle); actuel = null;  ctx?.r.domElement.remove() }
 /* place l'animation dans un élément ; glisser le doigt fait tourner la vue */
 /* muscles : [travaillés en priorité, travaillés aussi] */
-export async function monter(el, nom, { muscles, miroir = false, enPause = () => false } = {}) {
-  arreter(); const dm = D[nom], moi = actuel = {}; if (!dm) return false; const c = await charger(); if (moi !== actuel || !el.isConnected) return true; const v = c.r.domElement; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab'; v.setAttribute('role', 'img'); v.setAttribute('aria-label', 'Démonstration animée : ' + nom); el.append(v); preparer(c, dm, miroir, muscles); c.r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+export async function monter(el, nom, { muscles, miroir = false, enPause = () => false, toucher } = {}) {
+  arreter(); vise = null; const dm = D[nom], moi = actuel = {}; if (!dm) return false; const c = await charger(); if (moi !== actuel || !el.isConnected) return true; const v = c.r.domElement; v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab'; v.setAttribute('role', 'img'); v.setAttribute('aria-label', 'Démonstration animée : ' + nom); el.append(v); preparer(c, dm, miroir, muscles); c.r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   const id = nom + miroir; let t = memo.id === id ? memo.t : 0, av = 0, tour = 0, x0 = null, l = 0, h = 0; const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  v.onpointerdown = e => { x0 = e.clientX; try { v.setPointerCapture(e.pointerId) } catch {} }; v.onpointermove = e => { if (x0 !== null) { tour -= (e.clientX - x0) * .6; x0 = e.clientX } }; v.onpointerup = v.onpointercancel = () => x0 = null;
-  const pas = n => { if (moi !== actuel) return; if (!el.isConnected) return arreter(); boucle = requestAnimationFrame(pas); const dt = Math.min(.05, (n - av) / 1000 || 0); av = n; if (!enPause()) t += dt * (calme ? .4 : 1); memo = { id, t }; const w = el.clientWidth, z = el.clientHeight; if (!w || !z) return; if (w !== l || z !== h) { l = w; h = z; c.r.setSize(w, z, false); c.cam.aspect = w / z; c.cam.updateProjectionMatrix() } dessiner(c, dm, t, tour) }; boucle = requestAnimationFrame(pas); return true;
+  let dep = null; v.onpointerdown = e => { x0 = e.clientX; dep = [e.clientX, e.clientY]; vise = null; try { v.setPointerCapture(e.pointerId) } catch {} }; v.onpointermove = e => { if (x0 !== null) { tour -= (e.clientX - x0) * .6; x0 = e.clientX } }; v.onpointercancel = () => x0 = dep = null; v.onpointerup = e => { x0 = null; if (toucher && dep && Math.hypot(e.clientX - dep[0], e.clientY - dep[1]) < 9) { const m = muscleA(c, v, e.clientX, e.clientY); if (m) toucher(m) } dep = null };
+  const pas = n => { if (moi !== actuel) return; if (!el.isConnected) return arreter(); boucle = requestAnimationFrame(pas); const dt = Math.min(.05, (n - av) / 1000 || 0); av = n; if (!enPause()) t += dt * (calme ? .4 : 1); memo = { id, t }; if (vise !== null) { const d = ((vise - tour) % 360 + 540) % 360 - 180; tour += calme ? d : d * Math.min(1, dt * 7); if (Math.abs(d) < .3) vise = null } const w = el.clientWidth, z = el.clientHeight; if (!w || !z) return; if (w !== l || z !== h) { l = w; h = z; c.r.setSize(w, z, false); c.cam.aspect = w / z; c.cam.updateProjectionMatrix() } dessiner(c, dm, t, tour) }; boucle = requestAnimationFrame(pas); return true;
 }
 /* image fixe, pour fabriquer les vignettes */
 export async function photo(nom, t, w, h, muscles, o = {}) { const c = await charger(), p = D[nom].a(t), dm = { ...D[nom], a: () => p, ...o }; preparer(c, dm, o.miroir, muscles); c.r.setPixelRatio(1); c.r.setSize(w, h, false); c.cam.aspect = w / h; c.cam.updateProjectionMatrix(); dessiner(c, dm, t, o.tour || 0); return c.r.domElement.toDataURL('image/webp', .86) }
